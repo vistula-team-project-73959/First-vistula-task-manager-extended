@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Task Manager (ID: 73959)</h1>
+        <a href="statistics.html" class="btn-secondary">View Statistics →</a>
+    </header>
+
+    <section class="card">
+        <h2>Add New Category</h2>
+        <form id="category-form" class="inline-form">
+            <input type="text" id="category-name" placeholder="Category name (e.g. Health)" required>
+            <button type="submit">Add Category</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 id="form-title">Add New Task</h2>
+        <form id="task-form">
+            <input type="hidden" id="task-id">
+            <input type="text" id="task-title" placeholder="Task title" required>
+            <input type="text" id="task-desc" placeholder="Description (optional)">
+            <select id="task-category" required></select>
+            <button type="submit" id="save-btn">Add Task</button>
+            <button type="button" id="cancel-edit" class="btn-secondary hidden">Cancel</button>
+        </form>
+    </section>
+
+    <section class="card filters">
+        <h2>Filter Tasks</h2>
+        <div class="inline-form">
+            <select id="filter-category">
+                <option value="all">All Categories</option>
+            </select>
+            <select id="filter-status">
+                <option value="all">All Statuses</option>
+                <option value="false">Incomplete</option>
+                <option value="true">Completed</option>
+            </select>
+            <button type="button" id="apply-filters">Filter</button>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Tasks</h2>
+        <ul id="task-list"></ul>
+    </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
