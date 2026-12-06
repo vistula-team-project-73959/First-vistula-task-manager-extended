@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Statistics</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Task Statistics</h1>
+        <a href="index.html" class="btn-secondary">← Back to Tasks</a>
+    </header>
+
+    <section class="card">
+        <p><strong>Implemented by Student ID:</strong> <span id="author-id">72997</span></p>
+        <button id="refresh-btn">Refresh Statistics</button>
+
+        <div class="stat-grid">
+            <div class="stat-box"><strong id="total-tasks">0</strong>Total Tasks</div>
+            <div class="stat-box"><strong id="completed-tasks">0</strong>Completed</div>
+            <div class="stat-box"><strong id="incomplete-tasks">0</strong>Incomplete</div>
+            <div class="stat-box"><strong id="completion-rate">0%</strong>Completion %</div>
+        </div>
+
+        <h2>Tasks per Category</h2>
+        <ul id="category-stats"></ul>
+    </section>
+</div>
+
+<script>
+async function loadStatistics() {
+    const cfgRes = await fetch('config.json');
+    const cfg = await cfgRes.json();
+    const headers = {
+        'apikey': cfg.supabaseAnonKey,
+        'Authorization': `Bearer ${cfg.supabaseAnonKey}`
+    };
+
+    const [tasksRes, catsRes] = await Promise.all([
+        fetch(`${cfg.supabaseUrl}/rest/v1/tasks?select=*,categories(name)`, { headers }),
+        fetch(`${cfg.supabaseUrl}/rest/v1/categories?select=*`, { headers })
+    ]);
+
+    const tasks = await tasksRes.json();
+    const categories = await catsRes.json();
+
+    const total = tasks.length;
+    const completed = tasks.filter(t => t.completed).length;
+    const incomplete = total - completed;
+    const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    document.getElementById('total-tasks').textContent = total;
+    document.getElementById('completed-tasks').textContent = completed;
+    document.getElementById('incomplete-tasks').textContent = incomplete;
+    document.getElementById('completion-rate').textContent = `${rate}%`;
+
+    const list = document.getElementById('category-stats');
+    list.innerHTML = '';
+    categories.forEach(cat => {
+        const count = tasks.filter(t => t.category_id === cat.id).length;
+        list.innerHTML += `<li class="task-item"><span>${cat.name}</span><strong>${count} tasks</strong></li>`;
+    });
+}
+
+document.getElementById('refresh-btn').addEventListener('click', loadStatistics);
+loadStatistics();
+</script>
+</body>
+</html>
